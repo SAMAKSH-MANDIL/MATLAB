@@ -47,12 +47,46 @@ INDITWIN/
 
 Before running **INDITWIN**, ensure you have:
 
-- **MATLAB** (R2021b or newer recommended)
+ - **MATLAB** with the RoadRunner MATLAB API available
 - **MATLAB RoadRunner**
 - A valid **RoadRunner Project**
-- RoadRunner **MATLAB API access enabled**
+ - **Automated Driving Toolbox** and internet access if using OSM import
 
 ---
+
+ ## ▶️ Running the MATLAB workflow
+
+ These are MATLAB functions, not a standalone application. Open MATLAB, set the
+ project folder and start or connect to RoadRunner before calling functions that
+ take `rrApp`:
+
+ ```matlab
+ rrProj = "C:\path\to\RoadRunnerProject";
+ rrApp = roadrunner(rrProj);
+
+ generateRoadsHdMap(rrApp, rrProj, "Roads_01.rrhd", "Roads_01.rrscene", ...
+     [0 0; 100 0], 3.5, 1, 1);
+ generateStaticScene(rrApp, rrProj, "Scene_01.rrhd", "Scene_01.rrscene", ...
+     [10; 20], [8; 8], [0; 0], ...
+     "Assets/Props/trees/Elm01.fbx_rrx", "Tree");
+ spawnVehiclesOnLane(rrApp, rrProj, "Scene_01.rrscene", ...
+     "Traffic_01.rrscenario", 2);
+ ```
+
+ Use an asset path that exists in your RoadRunner project. Coordinates are in
+ project/world units (meters); place static assets off the road and vehicle
+ spawn coordinates on drivable lanes. `generateRoadsHdMap` accepts an `Nx2` or
+ `Nx3` centerline and defaults to 3.5-meter lanes with one lane in each
+ direction. `spawnVehiclesOnLane` may be called without explicit positions to
+ place vehicles automatically.
+
+ The road-generation, static-scene, and OSM-import functions save RRHD files
+ under the project's `Assets` folder and add their names to
+ `Assets/rrhd_stack.mat`. Vehicle scenario functions use the most recently
+ stacked RRHD. `undoLastScene` removes the latest stack entry and rebuilds the
+ scene. Keep the scene and RRHD names consistent with your project files.
+
+ ---
 
 ## 🧩 Core Modules Explained
 
@@ -179,8 +213,8 @@ Rolls back to a previous RRHD state.
 2. Build Static Scene  
 3. Spawn Vehicles  
 4. Create Scenario  
-5. Run Simulation  
-6. Iterate or Rollback  
+5. Validate and run the simulation (vehicle scenario functions do this)
+6. Iterate or rollback
 
 ### Example Execution Order
 
